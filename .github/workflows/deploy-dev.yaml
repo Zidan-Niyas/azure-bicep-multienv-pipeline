@@ -23,6 +23,8 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: What-if
+        env:
+          ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
         run: |
           az deployment group what-if \
             --resource-group rg-bicep-project-dev \
@@ -30,6 +32,8 @@ jobs:
             --parameters dev.bicepparam
 
       - name: Deploy
+        env:
+          ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
         run: |
           az deployment group create \
             --resource-group rg-bicep-project-dev \
