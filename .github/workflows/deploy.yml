@@ -8,7 +8,6 @@ on:
       - '**.bicep'
       - '**.bicepparam'
       - '.github/workflows/deploy.yml'
-      - '.github/workflows/_deploy.yml'
 
 permissions:
   id-token: write
@@ -16,16 +15,44 @@ permissions:
 
 concurrency:
   group: deploy
-  cancel-in-progress: false  
+  cancel-in-progress: false
 
 jobs:
   dev:
-    uses: ./.github/workflows/_deploy.yml
-    with:
-      environment: dev
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy
+        env:
+          ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
+        run: |
+          az deployment group create \
+            --resource-group rg-bicep-project-dev \
+            --template-file main.bicep \
+            --parameters dev.bicepparam
 
   staging:
     needs: dev
-    uses: ./.github/workflows/_deploy.yml
-    with:
-      environment: staging
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy
+        env:
+          ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
+        run: |
+          az deployment group create \
+            --resource-group rg-bicep-project-staging \
+            --template-file main.bicep \
+            --parameters staging.bicepparam
