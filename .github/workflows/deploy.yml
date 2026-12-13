@@ -56,3 +56,45 @@ jobs:
             --resource-group rg-bicep-project-staging \
             --template-file main.bicep \
             --parameters staging.bicepparam
+
+  prod-whatif:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: What-if
+        env:
+          ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
+        run: |
+          az deployment group what-if \
+            --resource-group rg-bicep-project-prod \
+            --template-file main.bicep \
+            --parameters prod.bicepparam \
+            2>&1 | sed 's/\x1b\[[0-9;]*m//g' > whatif.txt
+          cat whatif.txt >> "$GITHUB_STEP_SUMMARY"
+
+  prod:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy
+        env:
+          ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
+        run: |
+          az deployment group create \
+            --resource-group rg-bicep-project-prod \
+            --template-file main.bicep \
+            --parameters prod.bicepparam
