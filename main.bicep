@@ -4,7 +4,7 @@ targetScope = 'resourceGroup'
 param envName string
 param location string = resourceGroup().location
 param workload string = 'webdb'
-param vmSize string = 'Standard_B1s'
+param vmSize string = 'Standard_F1als_v7'
 
 param adminUsername string = 'linuxadmin'
 @secure()
