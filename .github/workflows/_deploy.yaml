@@ -1,18 +1,16 @@
-name: deploy-dev
+name: deploy-reusable
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-
-permissions:
-  id-token: write  
-  contents: read
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: dev
+    environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,15 +25,15 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
         run: |
           az deployment group what-if \
-            --resource-group rg-bicep-project-dev \
+            --resource-group rg-bicep-project-${{ inputs.environment }} \
             --template-file main.bicep \
-            --parameters dev.bicepparam
+            --parameters ${{ inputs.environment }}.bicepparam
 
       - name: Deploy
         env:
           ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
         run: |
           az deployment group create \
-            --resource-group rg-bicep-project-dev \
+            --resource-group rg-bicep-project-${{ inputs.environment }} \
             --template-file main.bicep \
-            --parameters dev.bicepparam
+            --parameters ${{ inputs.environment }}.bicepparam

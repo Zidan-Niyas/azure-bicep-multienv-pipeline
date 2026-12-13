@@ -10,14 +10,14 @@ param adminUsername string = 'linuxadmin'
 @secure()
 param adminPassword string
 
+param vnetAddressPrefix string
+param subnetWebAddressPrefix string
+param subnetDbAddressPrefix string
+
 var tags = {
   environment: envName
   managedBy: 'bicep'
 }
-
-var vnetAddressPrefix = '10.0.0.0/16'
-var subnetWebAddressPrefix = '10.0.0.0/24'
-var subnetDbAddressPrefix = '10.0.1.0/24'
 
 // Resource: Shared Network Security Group
 resource nsg 'Microsoft.Network/networkSecurityGroups@2024-10-01' = {
